@@ -20,7 +20,7 @@ Two kinds of page, deliberately separated:
 | 08 | [The five HTTP clients](08-http-clients.md) | RestTemplate vs RestClient vs WebClient vs @HttpExchange vs Feign - and where each one hides its timeouts |
 | 09 | [Extension points and filters](09-extension-points.md) | the BeanPostProcessor family, writing your own @Enable*, and the filter chain |
 | 10 | [Exception handling](10-exception-handling.md) | where exceptions can be caught, RFC 7807, choosing a status, what must never leak |
-| 11 | [Kafka](11-kafka.md) | partitions, keys and ordering; at-least-once and idempotent consumers; poison pills and dead letters |
+| 11 | [Kafka](11-kafka.md) | partitioning and what the key buys you; consumer groups; crash and restart offset-by-offset; at-least-once and idempotent consumers; poison pills and dead letters |
 | 12 | [Design patterns](12-design-patterns.md) | the classics as they appear in *this* code, the microservices catalogue, and monolith-to-services migration |
 | 07 | [Production checklist](07-production-checklist.md) | before you ship |
 
@@ -43,7 +43,7 @@ Guide 06  <->  src/test/**
 Guide 08  <->  clients/**, config/ClientsConfig              (+ CatalogClientComparisonTest, 4 assertions)
 Guide 09  <->  support/extension/**, web/filter/**           (+ ExtensionPointsTest, FilterChainTest)
 Guide 10  <->  api/ApiExceptionHandler, domain/*Exception     (+ ErrorContractTest, 11 assertions)
-Guide 11  <->  messaging/**, config/KafkaConfig                (+ OutboxToKafkaTest, KafkaErrorHandlingTest)
+Guide 11  <->  messaging/**, config/KafkaConfig                (+ 4 test classes, 15 assertions)
 Guide 12  <->  the whole codebase, mapped pattern by pattern (every mapping verified against source)
 ```
 

@@ -83,7 +83,7 @@ Start at [docs/README.md](docs/README.md) for the index and a one-hour reading o
 | [docs/08-http-clients.md](docs/08-http-clients.md) | All five HTTP client styles side by side: choosing, where each hides its timeouts, and how differently each one fails |
 | [docs/09-extension-points.md](docs/09-extension-points.md) | The `BeanPostProcessor` family, writing a proxy-returning BPP, your own `@Enable*`, and the servlet filter chain |
 | [docs/10-exception-handling.md](docs/10-exception-handling.md) | Where an exception can be caught and in what order, RFC 7807 problem details, choosing 409 vs 422, the three validation exceptions, and what must never reach a client |
-| [docs/11-kafka.md](docs/11-kafka.md) | Partitions, keys and what ordering you actually get; why "exactly once" does not cover your database; poison pills, dead letters, and the rebalance-storm setting |
+| [docs/11-kafka.md](docs/11-kafka.md) | Partitioning and why growing a topic silently breaks key ordering (measured: 23 of 40 keys move); consumer groups and rebalancing; crash and restart walked through offset by offset; why "exactly once" does not cover your database; poison pills, dead letters, and the rebalance-storm setting |
 | [docs/12-design-patterns.md](docs/12-design-patterns.md) | The classic patterns mapped to the file in *this* repo that implements each one, the microservices catalogue (marked implemented vs discussed), and the monolith-to-microservices migration sequence with its failure modes |
 | [docs/07-production-checklist.md](docs/07-production-checklist.md) | The list to run through before a service ships |
 
