@@ -26,6 +26,12 @@ app:
     initial-backoff-millis: 20
     backoff-multiplier: 2.0
     max-backoff-millis: 100
+  kafka:
+    enabled: false            # individual tests switch it on with @EmbeddedKafka
+    order-events-topic: orders.events.test
+    partitions: 3
+    consumer-concurrency: 1   # deterministic ordering in assertions
+
   catalog:
     base-url: http://localhost:1/catalog   # overridden per test via @DynamicPropertySource
 
@@ -42,5 +48,7 @@ platform:
 logging:
   level:
     root: WARN
+    org.springframework.kafka: INFO
+    com.example.orders.messaging: DEBUG
     com.example: INFO
     org.springframework.transaction.interceptor: INFO

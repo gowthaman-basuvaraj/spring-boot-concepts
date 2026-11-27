@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.example.orders.config.AppProperties;
 import com.example.orders.domain.OutboxMessage;
+import com.example.orders.messaging.OutboxDestination;
 import com.example.orders.repo.OutboxRepository;
 
 import io.micrometer.core.instrument.MeterRegistry;
@@ -29,6 +30,12 @@ import org.springframework.transaction.annotation.Transactional;
  *       duplicates - which, for an outbox with idempotent consumers, is fine.</li>
  *   <li>Guard it with a property so tests and local runs can switch it off.</li>
  * </ul>
+ *
+ * <p>Note the transaction boundary: the claim, the publish and the mark-published all happen in
+ * ONE transaction, so a crash mid-batch leaves the rows unpublished and the next poll retries
+ * them. That is what makes the pattern at-least-once. It also means the transaction is held open
+ * across network I/O to the broker - acceptable for a background poller with a small batch, and
+ * exactly what you must not do on a request thread. Keep {@code batch-size} modest.
  */
 @Component
 @ConditionalOnProperty(prefix = "app.outbox", name = "publisher-enabled", havingValue = "true")
@@ -39,11 +46,14 @@ public class OutboxPublisher {
     private final OutboxRepository outbox;
     private final AppProperties.Outbox config;
     private final MeterRegistry metrics;
+    private final OutboxDestination destination;
 
-    public OutboxPublisher(OutboxRepository outbox, AppProperties properties, MeterRegistry metrics) {
+    public OutboxPublisher(OutboxRepository outbox, AppProperties properties, MeterRegistry metrics,
+            OutboxDestination destination) {
         this.outbox = outbox;
         this.config = properties.outbox();
         this.metrics = metrics;
+        this.destination = destination;
     }
 
     /**
@@ -59,9 +69,9 @@ public class OutboxPublisher {
         }
         for (OutboxMessage message : batch) {
             try {
-                // Real implementation: kafkaTemplate.send(...).get() or an SNS/SQS publish.
-                log.info("publishing outbox message {} {}/{}", message.getId(),
-                        message.getAggregateType(), message.getEventType());
+                // Blocks until the broker acknowledges; see OutboxDestination#publish for why
+                // fire-and-forget here would silently downgrade the whole pattern.
+                destination.publish(message);
                 message.markPublished();
                 metrics.counter("outbox.published", "type", message.getEventType()).increment();
             } catch (RuntimeException ex) {

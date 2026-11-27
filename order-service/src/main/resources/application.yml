@@ -59,6 +59,48 @@ spring:
       pool:
         # Default is 1: one slow @Scheduled job delays every other one.
         size: 4
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      # acks=all: the leader waits for every in-sync replica. acks=1 loses data when a leader
+      # dies before its followers caught up; acks=0 loses data cheerfully. The throughput cost of
+      # `all` is small and the failure mode it prevents is silent.
+      acks: all
+      properties:
+        # Idempotent producer: the broker de-duplicates retries by producer id + sequence number,
+        # so a retried send cannot create a duplicate record. Free since Kafka 3.0, where it is
+        # the default - stated here because it is the single most valuable producer setting.
+        enable.idempotence: true
+        # Safe to keep >1 WITH idempotence on: the broker restores order. Without idempotence,
+        # anything above 1 lets a retry reorder records within a partition.
+        max.in.flight.requests.per.connection: 5
+      # Batching: wait up to 10ms to fill a batch. 0 means a request per record, which is the most
+      # common cause of "Kafka is slow" - it is not, it is being used one record at a time.
+      properties.linger.ms: 10
+      batch-size: 32768
+      compression-type: lz4
+    consumer:
+      group-id: order-service-projections
+      # earliest: a brand-new group reads the topic from the beginning. `latest` silently skips
+      # everything published before the consumer first started, which is nearly always a bug when
+      # you deploy a new consumer group.
+      auto-offset-reset: earliest
+      # Offsets are committed by US, after processing. See OrderEventsConsumer.
+      enable-auto-commit: false
+      max-poll-records: 50
+      properties:
+        # The rebalance-storm setting. If processing a poll takes longer than this, the broker
+        # assumes the consumer is dead and rebalances - the consumer then fails to commit, gets
+        # the batch again, takes too long again, forever. If processing is slow, lower
+        # max-poll-records before raising this.
+        max.poll.interval.ms: 300000
+        # Only read records from committed transactions.
+        isolation.level: read_committed
+    listener:
+      # Commit the offset immediately after the listener acknowledges, not on a timer.
+      ack-mode: manual_immediate
+      observation-enabled: true
+
   mvc:
     problemdetails:
       # RFC 7807 bodies for Spring MVC's own exceptions too.
@@ -140,6 +182,16 @@ app:
   catalog:
     # Served by CatalogStubController under the dev profile; see /api/clients/{sku}.
     base-url: http://localhost:${server.port:8080}/stub/catalog
+
+  kafka:
+    # Off by default so the repository runs with nothing installed. Turn it on with:
+    #   docker run --rm -p 9092:9092 apache/kafka:3.9.0
+    #   mvn spring-boot:run -Dspring-boot.run.arguments=--app.kafka.enabled=true
+    enabled: false
+    order-events-topic: orders.events.v1
+    partitions: 3
+    consumer-concurrency: 3
+    send-timeout: 10s
 
   outbox:
     publisher-enabled: true

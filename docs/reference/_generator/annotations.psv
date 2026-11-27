@@ -262,3 +262,9 @@ Sku|com.example.orders.api.validation|THIS PROJECT: custom field constraint - th
 NoDuplicateSkus|com.example.orders.api.validation|THIS PROJECT: custom CLASS-level constraint, for a rule no single field can see
 Monitored|com.example.orders.support.extension|THIS PROJECT: marks a bean for TimingBeanPostProcessor to wrap in a proxy
 EnableGreeters|com.example.orders.support.extension|THIS PROJECT: a home-made @Enable* - shows that every @Enable is just @Import
+KafkaListener|org.springframework.kafka.annotation|Consume from topics; concurrency is capped by partition count, not by what you ask for
+EnableKafka|org.springframework.kafka.annotation|Register the listener container infrastructure (Boot does this for you)
+KafkaHandler|org.springframework.kafka.annotation|Method-level routing by payload type inside a class-level @KafkaListener
+RetryableTopic|org.springframework.kafka.annotation|Non-blocking retries via timed retry topics, instead of blocking the partition
+DltHandler|org.springframework.kafka.annotation|Handle records that reached the dead-letter topic
+EmbeddedKafka|org.springframework.kafka.test.context|Start a real in-JVM KRaft broker for tests - no Docker
