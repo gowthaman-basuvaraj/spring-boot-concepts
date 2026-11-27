@@ -6,7 +6,7 @@ framework is extended, how persistence and transactions actually behave, and how
 unreliable HTTP dependency without taking your own service down.
 
 Every claim in the comments is backed by code that runs, and the surprising ones are backed by a
-test. **84 tests, clean build.**
+test. **89 tests, clean build.**
 
 ```
 springboot-learn
@@ -83,6 +83,8 @@ Start at [docs/README.md](docs/README.md) for the index and a one-hour reading o
 | [docs/08-http-clients.md](docs/08-http-clients.md) | All five HTTP client styles side by side: choosing, where each hides its timeouts, and how differently each one fails |
 | [docs/09-extension-points.md](docs/09-extension-points.md) | The `BeanPostProcessor` family, writing a proxy-returning BPP, your own `@Enable*`, and the servlet filter chain |
 | [docs/10-exception-handling.md](docs/10-exception-handling.md) | Where an exception can be caught and in what order, RFC 7807 problem details, choosing 409 vs 422, the three validation exceptions, and what must never reach a client |
+| [docs/11-kafka.md](docs/11-kafka.md) | Partitions, keys and what ordering you actually get; why "exactly once" does not cover your database; poison pills, dead letters, and the rebalance-storm setting |
+| [docs/12-design-patterns.md](docs/12-design-patterns.md) | The classic patterns mapped to the file in *this* repo that implements each one, the microservices catalogue (marked implemented vs discussed), and the monolith-to-microservices migration sequence with its failure modes |
 | [docs/07-production-checklist.md](docs/07-production-checklist.md) | The list to run through before a service ships |
 
 ### Reference
@@ -149,7 +151,7 @@ project, because every one of them fails *silently*.
 
 ## What is deliberately out of scope
 
-Spring Security, messaging (Kafka/Rabbit), a fully reactive WebFlux stack (WebClient is here, a
+Spring Security, RabbitMQ, a fully reactive WebFlux stack (WebClient is here, a
 reactive server is not), caching topologies beyond a local Caffeine cache, and Testcontainers. Each
 is large enough to deserve its own project, and leaving them out keeps every line here readable. The
 places where they would plug in are marked in the code.
